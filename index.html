@@ -10,9 +10,9 @@
 <link rel="preload" href="fonts/Inter_400Regular.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="fonts/SpaceGrotesk_700Bold.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="fonts/DMMono_400Regular.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="site.cec641da9520.css">
+<link rel="stylesheet" href="site.9c4778f11692.css">
 <script src="amplifier.a5eaf6e91677.js" defer></script>
-<script src="app.777af6e839ae.js" defer></script>
+<script src="app.8352f6905571.js" defer></script>
 <script src="swarm.fa5a772a6fb3.js" defer></script>
 <script>
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches && (!location.hash || location.hash==='#home')){
@@ -178,9 +178,12 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches && (!location.hash ||
      <label>Name<input name="name" type="text" autocomplete="name" placeholder="Your name" required></label>
      <label>Email<input name="email" type="email" autocomplete="email" placeholder="you@example.com" required></label>
      <label class="message">Message<textarea name="message" rows="4" placeholder="What’s on your mind?" required></textarea></label>
-     <button class="button primary" type="submit" disabled><span>Message me</span><svg class="icon" aria-hidden="true"><use href="#send"/></svg></button>
+     <div class="message-actions">
+       <button class="button primary" type="submit" disabled><span>Message me</span><svg class="icon" aria-hidden="true"><use href="#send"/></svg></button>
+       <button class="button" type="button" id="open-draft" disabled><svg class="icon" aria-hidden="true"><use href="#email"/></svg>Open email draft</button>
+     </div>
      <div id="message-status" role="status" aria-atomic="true"></div>
-     <noscript>Enable JavaScript to send a message.</noscript>
+     <noscript><a href="mailto:admin@tapangupta.in?cc=tapansgupta777@gmail.com">Open your email app</a> or enable JavaScript to send a message here.</noscript>
    </form>
  </div>
 </section>
