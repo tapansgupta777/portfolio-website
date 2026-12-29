@@ -96,11 +96,12 @@ function launch(intro=false){
       y:entering?innerHeight*(.5+.7*Math.sin(phi)):rnd(i)*innerHeight};
  });
 }
-function show(a,p,mode='arrow',alpha=1){
+function show(a,p,mode='arrow',alpha=1,size=1){
  if(mode!==a.mode){a.mode=mode;a.el.dataset.mode=mode}
  a.x=p.x;a.y=p.y;
  if(a.alpha!==alpha){a.alpha=alpha;a.el.style.opacity=alpha}
- const wob=a.job?0:Math.sin(clock/140+a.i)*.12;
+ if(a.size!==size){a.size=size;a.icon.style.scale=size===1?'':size}
+ const wob=a.entering?Math.sin(clock/140+a.i)*.12:0;
  // Only the parent moves in viewport space. The glyph pivots around the
  // tool tip and the ring expands locally, including during travel and scroll.
  mov(a.el,a.x,a.y);
@@ -142,7 +143,7 @@ function tidy(a){
  a.box=a.ghost=null;
 }
 function syncBuildControl(){
- // Unseen sections wait for scroll. Idle pointers fading out have finished their work.
+ // Unseen sections wait for scroll. Floating pointers aren't building.
  const live=!!(topRun||ready.size||queue.length||crew.some(a=>a.job));
  if(live===building)return;
  building=live;
@@ -338,7 +339,7 @@ function finish(j){
  // The next job fades this outline out as the physical part settles over it.
  if(j.wire)e.style.opacity='.72';
  if(j.agent){
-   const a=j.agent;tidy(a);a.job=null;a.idle=0;a.right=a.x>innerWidth/2;j.agent=null;
+   const a=j.agent;tidy(a);a.job=null;a.idle=0;j.agent=null;
    if(j.front)j.artist=a.i;
  }
 }
@@ -704,6 +705,15 @@ function dispatch(){
       if(cost<best){winner=i;best=cost}
    }
    const a=free.splice(winner,1)[0];
+   // Take off from the actual point on the orbit, not its starting point.
+   if(a.float){
+      const p=orbit(a.rest,a.float.effect.getComputedTiming().progress||0);
+      a.x=p.x;a.y=p.y;a.ang=p.ang;a.alpha=p.alpha;
+      a.float.cancel();a.float=null;
+   }
+   a.takeoff=a.rest&&a.alpha?a.ang:null;
+   a.startSize=a.size||1;
+   a.rest=null;
    // Reused cursors, their rings and their temporary objects move together.
    const plane=pinnedLab.matches&&!j.sticky&&!j.fixed?pageLayer:overlay;
    if(a.el.parentElement!==plane)plane.append(a.el);
@@ -740,9 +750,10 @@ function travel(a,j,t){
  const tip=sample(v);
  if(t<.97){
    const next=sample(Math.min(1,v+.02));
-   a.ang=Math.atan2(next.y-tip.y,next.x-tip.x);
+   const heading=Math.atan2(next.y-tip.y,next.x-tip.x);
+   a.ang=a.takeoff==null?heading:turn(a.takeoff,heading,smooth(clamp(t/.32)));
  }
- show(a,tip,'arrow',mix(a.initialAlpha,1,smooth(frac(t,0,.24))));
+ show(a,tip,'arrow',mix(a.initialAlpha,1,smooth(frac(t,0,.24))),mix(a.startSize,1,smooth(clamp(t/.4))));
 }
 function stretch(a,j,p,x,y){
  const {el,r}=j;const scale=Math.max(.045,spring(p));
@@ -939,32 +950,95 @@ function work(a){
     finish(j);
  }
 }
+const turn=(from,to,t)=>from+t*Math.atan2(Math.sin(to-from),Math.cos(to-from));
+function release(a){
+ // Reserve a little space in the nearer gutter. Keep other releases local
+ // so a burst of finished labels doesn't send a flock across the page.
+ const w=innerWidth,h=innerHeight,small=mobile()||h<500;
+ const right=a.x>w/2,sign=right?1:-1,k=a.i+seq+1;
+ const r={x:a.x,y:a.y,ang:a.ang,alpha:a.alpha,delay:55+110*rnd(k),
+   dx:(Math.min(a.x,w-a.x)<58?-sign:sign)*(14+22*rnd(k+1)),
+   dy:(a.y<headerHeight+58?1:-1)*(16+22*rnd(k+2)),time:540+260*rnd(k+3)};
+ if(reduced.matches||a.alpha<.8||a.x<0||a.x>w||a.y<0||a.y>h)return r;
+ const span=Math.max(0,h-headerHeight-75);
+ const lanes=small?[right?.69:.34]:right?[.32,.81]:[.17,.66];
+ let best=Infinity;
+ for(const [i,f] of lanes.entries()){
+    const slot=(right?2:0)+i;
+    if(crew.some(b=>b.rest?.slot===slot))continue;
+    const y=headerHeight+span*f,d=Math.abs(y-a.y);
+    if(d<best){best=d;r.slot=slot;r.cy=y}
+ }
+ if(r.slot===undefined)return r;
+ // On phones even the outer rim of the sticky drawing stays unobstructed.
+ const gutter=pinnedLab.matches?w*.04:w*.06;
+ r.size=Math.min(1,gutter/25);
+ const inset=Math.min(96,Math.max(22,w*.032),(gutter+21*r.size)/2);
+ r.cx=right?w-inset:inset;
+ r.rx=Math.min(inset-21*r.size,13);
+ r.ry=Math.min(span*.075,54);
+ r.phase=rnd(k+4)*Math.PI*2;
+ r.facing=right?-2.72:-.42;
+ r.opacity=small?.5:.56;
+ const dest=orbit(r,0),dist=Math.hypot(dest.x-r.x,dest.y-r.y);
+ r.time=930+4.8*dist;
+ r.lift=Math.min(60,.15*dist);
+ r.heading=Math.atan2(dest.y-r.y-Math.PI*r.lift,dest.x-r.x);
+ return r;
+}
+function orbit(r,t){
+ const u=t*2*Math.PI,v=u+r.phase;
+ return {x:r.cx+r.rx*Math.sin(2*v+.6),y:r.cy+r.ry*Math.sin(v),
+    ang:r.facing+.19*Math.sin(u)+.07*Math.sin(2*u),alpha:r.opacity+.085*Math.sin(2*u)};
+}
+function floatAtEdge(a,r){
+ // Once the glide is over, let the browser animate only transforms and
+ // opacity. The swarm's JS frame loop can sleep until the next job.
+ const frames=Array.from({length:49},(_,i)=>{
+   const p=orbit(r,i/48);
+   return {transform:'translate3d('+p.x+'px,'+p.y+'px,0) rotate('+(p.ang-r.facing)+'rad)',
+     opacity:p.alpha};
+ });
+ a.float=a.el.animate(frames,{duration:9400+4400*rnd(a.i+3),iterations:Infinity});
+}
 function coast(a,dt){
+ if(a.float)return;
  a.idle+=dt;
- // The opening is already in motion before jobs arrive. Alternate members
- // of the ellipse ease toward opposite margins with independent drift.
- const arriving=a.entering&&topRun;
- const fade=arriving||a.i%5===0?2000:topRun?180:0;
- if(!arriving&&!a.alpha)return;
- if(a.idle>=fade+600){
-    a.el.style.opacity=0;a.alpha=0;
-    a.hit=undefined;
-    a.ring.style.opacity=0;
+ if(a.entering&&topRun){
+    // Preserve the original crossing before the first pickup.
+    if(a.idle>=2600&&!a.alpha)return;
+    const edge=a.right?innerWidth-22-(a.i%5)*9:18+(a.i%5)*9;
+    const ty=110+rnd(a.i+7)*Math.max(110,innerHeight-220);
+    const k=1-Math.exp(-dt/420);
+    const p=point(mix(a.x,edge+Math.sin(clock/310+a.i)*14,k),
+      mix(a.y,ty+Math.cos(clock/390+a.i*2)*22,k));
+    if(Math.hypot(a.x-p.x,a.y-p.y)>.6)a.ang=Math.atan2(p.y-a.y,p.x-a.x);
+    show(a,p,'arrow',1-frac(a.idle,2000,2600));
     return;
  }
- const edge=a.right?innerWidth-22-(a.i%5)*9:18+(a.i%5)*9;
- const ty=110+rnd(a.i+7)*Math.max(110,innerHeight-220);
- const k=1-Math.exp(-dt/420);
- const p=point(mix(a.x,edge+Math.sin(clock/310+a.i)*14,k),
-   mix(a.y,ty+Math.cos(clock/390+a.i*2)*22,k));
- if(Math.hypot(a.x-p.x,a.y-p.y)>.6)a.ang=Math.atan2(p.y-a.y,p.x-a.x);
- show(a,p,'arrow',Math.min(arriving?1:a.alpha,1-frac(a.idle,fade,fade+600)));
+ if(!a.alpha)return;
+ if(!a.rest){
+    a.rest=release(a);
+    if(pinnedLab.matches&&a.el.parentElement!==pageLayer)pageLayer.append(a.el);
+ }
+ const r=a.rest,t=clamp((a.idle-r.delay)/r.time),s=smooth(t);
+ if(r.slot===undefined){
+    a.ang=turn(r.ang,Math.atan2(r.dy,r.dx),s);
+    show(a,point(r.x+s*r.dx,r.y+s*r.dy),'arrow',r.alpha*(1-s));
+    return;
+ }
+ const dest=orbit(r,0),lift=Math.sin(s*Math.PI)*r.lift;
+ a.ang=t<.45?turn(r.ang,r.heading,smooth(t/.45)):turn(r.heading,r.facing,smooth(frac(t,.45,1)));
+ show(a,point(mix(r.x,dest.x,s),mix(r.y,dest.y,s)-lift),'arrow',
+   mix(r.alpha,r.opacity,smooth(clamp(t*2.7))),mix(1,r.size,s));
+ if(t===1)floatAtEdge(a,r);
 }
 
 function schedule(){
  if(!frame&&!document.hidden)frame=requestAnimationFrame(render);
 }
 function stopCrew(){
+ for(const a of crew)a.float?.cancel();
  crew=[];overlay.replaceChildren();pageLayer.replaceChildren();snaps.replaceChildren();
 }
 function completeAll(){
@@ -1027,7 +1101,7 @@ function render(now){
  if(crew.length&&!queue.length&&crew.every(a=>!a.job&&!a.alpha))stopCrew();
  syncBuildControl();
  root.classList.remove('preparing');
- if(crew.length||ready.size)schedule();else last=0;
+ if(building||crew.some(a=>a.alpha&&!a.float))schedule();else last=0;
 }
 function controls(){
  buildControl.addEventListener('click',()=>{
