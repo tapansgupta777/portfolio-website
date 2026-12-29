@@ -10,10 +10,10 @@
 <link rel="preload" href="fonts/Inter_400Regular.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="fonts/SpaceGrotesk_700Bold.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="fonts/DMMono_400Regular.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="site.98be18c5719a.css">
+<link rel="stylesheet" href="site.cec641da9520.css">
 <script src="amplifier.a5eaf6e91677.js" defer></script>
-<script src="app.fb45a4e0fb29.js" defer></script>
-<script src="swarm.416ae1ad3e64.js" defer></script>
+<script src="app.777af6e839ae.js" defer></script>
+<script src="swarm.fa5a772a6fb3.js" defer></script>
 <script>
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches && (!location.hash || location.hash==='#home')){
  document.documentElement.classList.add('preparing');
@@ -29,7 +29,7 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches && (!location.hash ||
  <symbol id="linkedin" viewBox="0 0 24 24"><path d="M3 8h3v13H3zM10 8h3v2c.7-1.4 2.3-2.4 4.2-2.4 3.5 0 4.4 2.3 4.4 5.4v8h-3.3v-7.3c0-1.5-.5-2.9-2.4-2.9s-2.6 1.6-2.6 3.1V21H10z"/><circle cx="4.5" cy="3.6" r="1.8"/></symbol>
  <symbol id="projects-ic" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
  <symbol id="replay-ic" viewBox="0 0 24 24"><path d="M3 10A9.2 9.2 0 1 1 5 18M3 4v6h6"/></symbol>
- <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></symbol>
+ <symbol id="send" viewBox="0 0 24 24"><path d="M21.5 2.5 15 21.4l-4.2-8.2L2.6 9zM10.8 13.2 21.5 2.5"/></symbol>
  <symbol id="wave" viewBox="0 0 40 20"><path d="M0 10h6V2h9v16h9V2h9v8h7" stroke-width="2.2" stroke-linejoin="miter"/></symbol>
  <symbol id="plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
 </defs></svg>
@@ -174,7 +174,14 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches && (!location.hash ||
    <div class="tag"><svg class="icon"><use href="#wave"/></svg>Contact</div>
    <h2>Get in touch<span>.</span></h2>
    <p>Have a question about a circuit or an opportunity in analog design?</p>
-   <div class="address"><a href="mailto:admin@tapangupta.in?cc=tapansgupta777@gmail.com">admin@tapangupta.in</a><button id="copy-email" title="Copy email address" aria-label="Copy email address"><svg class="icon"><use href="#copy"/></svg></button><span id="copied" role="status"></span></div>
+   <form id="message-form" aria-label="Message me" method="post" action="https://portfolio-backend-tmg8.onrender.com/api/contact/submit">
+     <label>Name<input name="name" type="text" autocomplete="name" placeholder="Your name" required></label>
+     <label>Email<input name="email" type="email" autocomplete="email" placeholder="you@example.com" required></label>
+     <label class="message">Message<textarea name="message" rows="4" placeholder="What’s on your mind?" required></textarea></label>
+     <button class="button primary" type="submit" disabled><span>Message me</span><svg class="icon" aria-hidden="true"><use href="#send"/></svg></button>
+     <div id="message-status" role="status" aria-atomic="true"></div>
+     <noscript>Enable JavaScript to send a message.</noscript>
+   </form>
  </div>
 </section>
 </main>
