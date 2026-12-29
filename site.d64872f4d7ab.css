@@ -230,6 +230,11 @@ footer a:hover{color:white}
 .stats span{color:#c1c2c4;font-size:.93rem}
 .tools{display:flex;flex-wrap:wrap;list-style:none;gap:8px;letter-spacing:-.02em;padding:0;margin:2rem 0 0}
 .tools li{border:1px solid #333437;border-radius:5px;padding:.38rem .65rem;color:#d4d4d6}
+.button.repo-link{width:fit-content;margin-top:1.4rem;gap:.6rem;height:46px;min-height:46px;
+ padding:0 1rem;font-size:.93rem;background:#131416;border-color:#393b3e}
+.repo-link .icon{width:1.13rem;height:1.13rem}
+.repo-link .outbound{width:1rem;height:1rem;color:var(--color);margin-left:.25rem}
+.repo-link:is(:hover,:focus-visible){border-color:var(--color);background:var(--wash)}
 .sketch{margin:0}
 .diagram,.lab{border-radius:12px;border:1px solid #2f3032;background:radial-gradient(#ffffff1c 1px,transparent 1px) center/20px 20px,radial-gradient(74% 100% at 52% 45%,var(--wash),transparent),#0e0f11}
 .diagram{aspect-ratio:1.43;display:flex;align-items:center}

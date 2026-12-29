@@ -4,6 +4,7 @@ const $$ = s => [...document.querySelectorAll(s)];
 const projects = [
   {
     name: 'Two-stage CMOS op‑amp', group:'analog', category:'Analog IC · Simulation', color:'#ff714d',
+    repo:'2-Stage-OpAmp',
     body:[
       'How do I keep a two-stage amplifier stable while driving a <strong>2 pF load</strong>? I started with hand calculations, then checked the design in Cadence Virtuoso.'
     ],
@@ -12,6 +13,7 @@ const projects = [
   },
   {
     name:'CMOS bandgap reference',group:'analog',category:'Analog IC · Simulation',color:'#baa1ff',
+    repo:'bgr-design',
     caption:'Temperature compensation · Conceptual curves',
     body:[
       'My first task was to check whether the two branches of a self-biased reference carried matching currents. I corrected the <strong>current mirror</strong> and the <strong>transistor bulk connections</strong>, then checked the branch currents again.',
@@ -32,6 +34,7 @@ const projects = [
   },
   {
     name:'STM32 IMU module',group:'hardware',category:'Hardware · PCB design',color:'#ffbf70',
+    repo:'STM32-Based-IMU-with-USB-C',
     caption:'IMU board · Component placement sketch',
     stats:[['4 layers','PCB stackup'],['24 MHz','Clock frequency']],
     body:[
@@ -48,6 +51,15 @@ function diagram(p){
    <figcaption>${p.caption}</figcaption>
  </figure>`;
 }
+function repositoryLink(p){
+ if(!p.repo)return '';
+ return `<a class="button repo-link" href="https://github.com/tapansgupta777/${p.repo}"
+    target="_blank" rel="noopener noreferrer" aria-label="View on GitHub, ${p.name} (opens in a new tab)">
+   <svg class="icon" aria-hidden="true"><use href="#github"/></svg>
+   View on GitHub
+   <svg class="icon outbound" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10"/></svg>
+ </a>`;
+}
 $('#gallery').innerHTML=projects.map((p,i)=>`<article class="project" id="${['opamp','bandgap','ecg','imu'][i]}" data-group="${p.group}" style="--color:${p.color};--wash:${p.color}13">
   <div class="writeup">
     <div class="category"><span>0${i+1}</span>${p.category}</div>
@@ -55,6 +67,7 @@ $('#gallery').innerHTML=projects.map((p,i)=>`<article class="project" id="${['op
     ${p.body.map(t=>'<p>'+t+'</p>').join('')}
     ${p.stats?`<div class="stats">${p.stats.map(([n,s])=>`<div><strong>${n}</strong><span>${s}</span></div>`).join('')}</div>`:''}
     <ul class="tools">${p.tools.split(' · ').map(t=>'<li>'+t+'</li>').join('')}</ul>
+    ${repositoryLink(p)}
   </div>
   ${i?diagram(p):amplifier.markup+amplifier.walk}
 </article>`).join('');

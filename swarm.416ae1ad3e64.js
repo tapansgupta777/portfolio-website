@@ -501,6 +501,9 @@ function compose(){
        children.slice(1).forEach((el,i)=>cloneJob(b,el,children[0],340+i*145,first));
     });
  });
+ for(const link of list('.repo-link')){
+    unit(link,b=>layer(b,'grow',link,480,335,{center:true}));
+ }
  for(const el of list('.stats')){
     unit(el,b=>{
        [...el.children].forEach((e,i)=>{
